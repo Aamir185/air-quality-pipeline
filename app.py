@@ -12,8 +12,8 @@ import streamlit as st
 
 # ---- Make it yours: change these three lines -------------------------------
 TITLE = "Air quality tracker"
-MY_QUESTION = "Which day of the week has the worst air?"
-MY_UNIT = "Average PM2.5 across all cities, µg/m³"
+MY_QUESTION = "Which city has the worst air?"
+MY_UNIT = "Average PM2.5, µg/m³"
 # -----------------------------------------------------------------------------
 
 # Your own run if you have one. Otherwise, as on the live dashboard, what the daily run saved.
@@ -163,16 +163,26 @@ def limit_chart(data: pd.DataFrame, column: str, who: int, india: int) -> Any:
 
 
 def bar_chart(data: pd.DataFrame, unit: str) -> Any:
+    """One group of bars for each label, with one bar per city."""
     data = data.assign(label=data["label"].astype(str), value=data["value"].astype(float))
     base = alt.Chart(data).encode(
         x=alt.X("value:Q", title=unit, axis=alt.Axis(grid=False, labels=False)),
-        y=alt.Y("label:N", sort=None, title=None, axis=alt.Axis(labelFontSize=14, labelColor=INK)),
-        tooltip=[alt.Tooltip("label:N", title=" "), alt.Tooltip("value:Q", title=unit)],
+        y=alt.Y("label:N", title=None, axis=alt.Axis(labelFontSize=14, labelColor=INK)),
+        yOffset="city_name:N",
+        tooltip=[
+            alt.Tooltip("city_name:N", title="City"),
+            alt.Tooltip("label:N", title=" "),
+            alt.Tooltip("value:Q", title=unit),
+            *([alt.Tooltip("days:Q", title="Days of data")] if "days" in data else []),
+        ],
     )
-    bars = base.mark_bar(color=COLOURS[0], cornerRadiusEnd=4, size=26)
+    bars = base.mark_bar(cornerRadiusEnd=4).encode(
+        color=city_colours(sorted(data["city_name"].unique()))
+    )
     whole = bool((data["value"] % 1 == 0).all())
     numbers = base.mark_text(align="left", dx=6, color=INK, fontSize=14).encode(
-        text=alt.Text("value:Q", format=",.0f" if whole else ",.1f")
+        yOffset=alt.YOffset("city_name:N", bandPosition=0.5),
+        text=alt.Text("value:Q", format=",.0f" if whole else ",.1f"),
     )
     return bars + numbers
 
@@ -309,13 +319,14 @@ def show_air(daily: pd.DataFrame, by_hour: pd.DataFrame) -> None:
     )
 
 
-def show_question(answer: pd.DataFrame, names: dict[str, str]) -> None:
+def show_question(answer: pd.DataFrame) -> None:
     st.subheader(MY_QUESTION)
     if answer.empty:
         st.info("The query returned no rows. Check the 'where' line in my_question.sql.")
         return
-    answer = answer.assign(label=answer["label"].map(lambda label: names.get(label, label)))
-    chart = style(bar_chart(answer, MY_UNIT), max(140, 46 * len(answer.index)))
+    if "city_name" not in answer:
+        answer = answer.assign(city_name="All cities")
+    chart = style(bar_chart(answer, MY_UNIT), 100 + 28 * len(answer.index))
     st.altair_chart(chart, width="stretch")
     st.caption("The query behind this chart is in transform/models/marts/my_question.sql.")
 
@@ -411,10 +422,9 @@ def main() -> None:
         st.info("There is no data yet. Run 'make run' first.")
         return
     daily, runs = load_table("fct_air_quality_daily"), load_runs()
-    names = dict(zip(daily["city_id"], daily["city_name"], strict=True))
     newest = daily["reading_date"].max()
 
-    listed = " and ".join(", ".join(sorted(set(names.values()))).rsplit(", ", 1))
+    listed = " and ".join(", ".join(sorted(daily["city_name"].unique())).rsplit(", ", 1))
     updated = "" if runs.empty else f" Last run {runs['finished_at'].iloc[-1]:%d %b, %H:%M}."
     st.markdown(
         f"Hourly air quality for {listed}, collected and checked every morning. "
@@ -432,7 +442,7 @@ def main() -> None:
     with air:
         show_air(daily, load_table("agg_air_quality_by_hour"))
     with question:
-        show_question(load_table("my_question"), names)
+        show_question(load_table("my_question"))
     with health:
         show_health(daily, runs)
 

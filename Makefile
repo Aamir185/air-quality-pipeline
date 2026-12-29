@@ -1,4 +1,4 @@
-.PHONY: help setup run extract transform freshness publish record app sql docs test lint chaos
+.PHONY: help setup run extract transform freshness publish record app docs test lint chaos
 
 DBT_FLAGS := --project-dir transform --profiles-dir transform --target dev
 
@@ -33,9 +33,6 @@ record:     ## Add this run to the pipeline health log
 
 app:        ## Open the dashboard
 	uv run streamlit run app.py
-
-sql:        ## Run an exercise or a query file, e.g. make sql f=1
-	@uv run python run_sql.py $(f)
 
 docs:       ## Open the table documentation and lineage graph
 	uv run dbt docs generate $(DBT_FLAGS)

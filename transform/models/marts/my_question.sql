@@ -1,9 +1,11 @@
--- YOUR TURN: change this query so it answers your question.
--- Keep the two column names, label and value: the dashboard draws them as bars.
+-- YOUR TURN: this query works. Change the label line to ask something new.
+-- Keep the column names: the dashboard draws one bar per city for each label.
 
 select
-    dayname(reading_date) as label,
-    round(avg(pm2_5), 1) as value
-from {{ ref('fct_air_quality_hourly') }}
-group by dayname(reading_date)
-order by value desc
+    city_name,
+    'Last 90 days' as label,
+    round(avg(avg_pm2_5), 1) as value,
+    count(*) as days
+from {{ ref('fct_air_quality_daily') }}
+group by city_name, label
+order by city_name, label

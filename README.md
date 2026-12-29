@@ -32,6 +32,9 @@ make help    # everything else
 Your runs write to `data/`, which Git ignores. The daily run on GitHub writes to `production/`, and
 the live dashboard reads that.
 
+To use dbt directly from this folder, first run `export DBT_PROJECT_DIR=transform DBT_PROFILES_DIR=transform`.
+Codespaces sets these for you. Then, for example, `uv run dbt show -s my_question` previews a table.
+
 ## How it handles problems
 
 | Concern | What happens here | Where |
@@ -60,7 +63,7 @@ the live dashboard reads that.
 | `fct_air_quality_hourly` | city and hour | Exploring, and questions about time of day |
 | `fct_air_quality_daily` | city and day | The dashboard's daily averages; also has each day's worst hour and India's CPCB PM2.5 band |
 | `agg_air_quality_by_hour` | city and hour of the day | The time-of-day chart, over the last 90 days |
-| `my_question` | your choice | Your own question |
+| `my_question` | city and label | Your own question, built on the daily table |
 
 Run `make docs` to browse them with their lineage graph.
 
