@@ -10,13 +10,13 @@ raises an alert and the dashboard keeps showing the last correct numbers.
 
 ```mermaid
 flowchart LR
-    api["Open-Meteo API"] -->|ingest.py| raw["Raw files<br/>data/raw"]
+    api["Open-Meteo API"] -->|ingest.py| raw["Raw files<br/>raw/"]
     raw -->|dbt| tables["Tables<br/>DuckDB"]
     tables -->|dbt tests| gate{"All checks<br/>pass?"}
-    gate -->|yes, publish.py| marts["Published tables<br/>data/marts"]
+    gate -->|yes, publish.py| marts["Published tables<br/>marts/"]
     marts --> app["Dashboard<br/>Streamlit"]
     gate -->|no| alert["Alert<br/>GitHub issue"]
-    gate -->|always, monitor.py| log["Run history<br/>data/monitoring"]
+    gate -->|always, monitor.py| log["Run history<br/>monitoring/"]
     log --> app
 ```
 
@@ -28,6 +28,9 @@ make run     # extract, transform, publish, record
 make app     # open the dashboard
 make help    # everything else
 ```
+
+Your runs write to `data/`, which Git ignores. The daily run on GitHub writes to `production/`, and
+the live dashboard reads that.
 
 ## How it handles problems
 
@@ -77,10 +80,10 @@ incoming webhook. For Discord, use the channel's webhook URL with `/slack` added
   rows would be processed.
 - **GitHub Actions is the scheduler.** One daily job does not need more. Many jobs that
   depend on each other would justify Airflow.
-- **Changes go straight to `main`.** That suits a one-person project. A team would use pull requests,
-  where the same checks must pass before merging.
-- **There is one environment.** The daily job and your computer build the same small DuckDB file. A
-  shared warehouse would have separate development and production copies.
+- **`main` is not protected.** That suits a one-person project. A team would only allow changes
+  through pull requests, where the same checks must pass before merging.
+- **Development and production are two folders.** `data/` is yours to break, and only the daily job
+  writes to `production/`. A shared warehouse would have a separate database for each.
 - **dbt 1.x.** dbt 2 is out, but this project is tested on 1.12, so the version is held below 2.
 
 ## Limits to know about

@@ -1,4 +1,4 @@
-"""SERVE: the dashboard. It only reads the tested tables in data/marts."""
+"""SERVE: the dashboard. It only reads tables that passed every check."""
 
 import json
 from datetime import datetime, timedelta
@@ -16,8 +16,10 @@ MY_QUESTION = "Which day of the week has the worst air?"
 MY_UNIT = "Average PM2.5 across all cities, µg/m³"
 # -----------------------------------------------------------------------------
 
-MARTS = Path("data/marts")
-RUNS_FILE = Path("data/monitoring/runs.jsonl")
+# Your own run if you have one. Otherwise, as on the live dashboard, what the daily run saved.
+DATA = Path("data" if Path("data/marts").exists() else "production")
+MARTS = DATA / "marts"
+RUNS_FILE = DATA / "monitoring/runs.jsonl"
 STALE_AFTER_DAYS = 2  # the newest full day is yesterday, or the day before until the morning run
 
 # Column, then two limits for a 24-hour average in µg/m³:

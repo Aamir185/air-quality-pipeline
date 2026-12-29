@@ -1,4 +1,4 @@
-.PHONY: help setup run extract transform freshness publish record app sql docs test lint chaos save
+.PHONY: help setup run extract transform freshness publish record app sql docs test lint chaos
 
 DBT_FLAGS := --project-dir transform --profiles-dir transform --target dev
 
@@ -50,12 +50,3 @@ lint:       ## Check code style
 
 chaos:      ## Simulate something going wrong
 	@uv run python chaos.py
-
-# Only the daily job commits data, so your copy never clashes with it. Your local
-# data is set aside, not deleted ("git stash list"), and make run fetches it again.
-save:       ## Send your code changes to GitHub, e.g. make save m="Track my cities"
-	git add --all -- . ':!data'
-	git diff --cached --quiet || git commit -m "$(or $(m),Update my pipeline)"
-	git stash push --quiet --include-untracked -m "local data" -- data
-	git pull --rebase --quiet
-	git push

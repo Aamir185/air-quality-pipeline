@@ -3,6 +3,8 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 warehouse.duckdb*
+# Your own copy of the data. Only the daily run saves data, in production/.
+/data/
 transform/target/
 transform/logs/
 transform/dbt_packages/

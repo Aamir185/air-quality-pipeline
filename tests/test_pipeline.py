@@ -59,7 +59,7 @@ def test_failed_runs_are_recorded_with_the_stage(results_file):
 @pytest.fixture
 def app_dir(tmp_path, monkeypatch):
     """A copy of the published data, moved so that its newest day is yesterday."""
-    shutil.copytree("data/marts", tmp_path / "data/marts")
+    shutil.copytree("production/marts", tmp_path / "data/marts")
     monkeypatch.chdir(tmp_path)
     shift_newest_day_to(tmp_path, days_ago=1)
     return tmp_path

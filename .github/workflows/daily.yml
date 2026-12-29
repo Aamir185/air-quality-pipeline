@@ -25,6 +25,11 @@ jobs:
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - uses: actions/checkout@v7
+
+      # The pipeline works in data/, which Git ignores. production/ holds what earlier runs saved.
+      - name: Load the saved data
+        run: cp -R production data
+
       - uses: astral-sh/setup-uv@v10.4.2
 
       - name: Install
@@ -55,9 +60,11 @@ jobs:
           uv run python monitor.py "$STATUS"
           git config user.name "pipeline-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ "$STATUS" = "success" ]; then git add data; else git add data/monitoring; fi
+          # After a failure, save only the run history, so the dashboard keeps the last good data.
+          if [ "$STATUS" = "success" ]; then cp -R data/. production/; else cp data/monitoring/runs.jsonl production/monitoring/; fi
+          git add production
           git commit -m "data: pipeline run ($STATUS)"
-          git pull --rebase --autostash
+          git pull --rebase
           git push
 
       - name: Raise an alert

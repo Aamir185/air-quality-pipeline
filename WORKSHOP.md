@@ -82,13 +82,24 @@ The run fails. Find out why:
 
 ## 4. Publish (*serve*)
 
-1. Send your code to GitHub:
+1. See what you changed, record it, and send it to GitHub:
 
    ```bash
-   make save m="Track my cities"
+   git status
+   ```
+   ```bash
+   git add .
+   ```
+   ```bash
+   git commit -m "Track my cities"
+   ```
+   ```bash
+   git push
    ```
 
-   This sets your local data aside, so `make app` shows the starter cities until you run `make run` again.
+   Read the list from `git status` before you add. Your `data` folder isn't in it, because `.gitignore` leaves it out: only the daily run on GitHub saves data, in `production`.
+
+   **Push rejected?** The daily run has saved new data since you made your copy. Get it with `git pull --rebase`, then `git push` again.
 
 2. On GitHub, open **Actions → Daily pipeline → Run workflow**. Watch each step run. From now on this happens by itself every morning.
 3. Go to [share.streamlit.io](https://share.streamlit.io), choose **Create app**, pick your repository and set the main file to `app.py`.
@@ -103,6 +114,8 @@ The run fails. Find out why:
 ## Homework: make it yours (2-3 hours)
 
 Until you do these, most of the code is someone else's, and an interviewer will notice.
+
+Work the way a team does. Run `git pull`, then start a branch with `git switch -c add-sulphur-dioxide`. Commit as you go, send it with `git push -u origin add-sulphur-dioxide`, and open a **pull request** on GitHub. Merge it once its checks pass, then run the **Daily pipeline** workflow so the live dashboard gets the new column.
 
 1. **Collect one more thing.** Add `sulphur_dioxide` everywhere `nitrogen_dioxide` appears, starting in `ingest.py`. Its daily limits, for `app.py`, are 40 (WHO) and 80 (India). Searching the project for `nitrogen_dioxide` shows you every place. The next run notices the new column and collects the old days again.
 2. **Add two checks** in `transform/models/marts/_marts.yml`. For example, sulphur dioxide should never be negative.
